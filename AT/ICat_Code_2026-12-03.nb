@@ -1,0 +1,1611 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 15.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[     60895,       1601]
+NotebookOptionsPosition[     55223,       1495]
+NotebookOutlinePosition[     55613,       1511]
+CellTagsIndexPosition[     55570,       1508]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"ClearAll", "[", 
+    RowBox[{
+    "decimalExpansionData", ",", "digitsString", ",", "finiteRepeatData", ",",
+      "icDigitParts", ",", "icBlockDigits", ",", "icNeedsParensQ", ",", 
+     "parenthesizedBoxes", ",", "IC", ",", "ICNumber", ",", "ICDecimal", ",", 
+     "RepeatingDecimal", ",", "ICatNumeric", ",", "finiteRepeatFraction", ",",
+      "extendRepeat"}], "]"}], ";"}], "\[IndentingNewLine]", 
+  "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{
+   "Find", " ", "the", " ", "decimal", " ", "digits", " ", "and", " ", "the", 
+    " ", "start", " ", "of", " ", "any", " ", "infinite", " ", 
+    RowBox[{"period", "."}]}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"decimalExpansionData", "[", 
+     RowBox[{"r", ":", 
+      RowBox[{"(", 
+       RowBox[{"_Integer", "|", "_Rational"}], ")"}]}], "]"}], ":=", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"num", "=", 
+         RowBox[{"Abs", "[", 
+          RowBox[{"Numerator", "[", "r", "]"}], "]"}]}], ",", 
+        RowBox[{"den", "=", 
+         RowBox[{"Denominator", "[", "r", "]"}]}], ",", "intPart", ",", "rem",
+         ",", 
+        RowBox[{"digits", "=", 
+         RowBox[{"{", "}"}]}], ",", 
+        RowBox[{"seen", "=", 
+         RowBox[{"<|", "|>"}]}], ",", "prefixLength", ",", "periodLength"}], 
+       "}"}], ",", 
+      RowBox[{
+       RowBox[{"intPart", "=", 
+        RowBox[{"Quotient", "[", 
+         RowBox[{"num", ",", "den"}], "]"}]}], ";", "\[IndentingNewLine]", 
+       RowBox[{"rem", "=", 
+        RowBox[{"Mod", "[", 
+         RowBox[{"num", ",", "den"}], "]"}]}], ";", "\[IndentingNewLine]", 
+       RowBox[{"While", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"rem", "!=", "0"}], "&&", 
+          RowBox[{"!", 
+           RowBox[{"KeyExistsQ", "[", 
+            RowBox[{"seen", ",", "rem"}], "]"}]}]}], ",", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"seen", "[", "rem", "]"}], "=", 
+           RowBox[{"Length", "[", "digits", "]"}]}], ";", 
+          "\[IndentingNewLine]", 
+          RowBox[{"AppendTo", "[", 
+           RowBox[{"digits", ",", 
+            RowBox[{"Quotient", "[", 
+             RowBox[{
+              RowBox[{"10", " ", "rem"}], ",", "den"}], "]"}]}], "]"}], ";", 
+          "\[IndentingNewLine]", 
+          RowBox[{"rem", "=", 
+           RowBox[{"Mod", "[", 
+            RowBox[{
+             RowBox[{"10", " ", "rem"}], ",", "den"}], "]"}]}], ";"}]}], 
+        "]"}], ";", "\[IndentingNewLine]", 
+       RowBox[{"prefixLength", "=", 
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{"rem", "==", "0"}], ",", 
+          RowBox[{"Length", "[", "digits", "]"}], ",", 
+          RowBox[{"seen", "[", "rem", "]"}]}], "]"}]}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{"periodLength", "=", 
+        RowBox[{
+         RowBox[{"Length", "[", "digits", "]"}], "-", "prefixLength"}]}], ";",
+        "\[IndentingNewLine]", 
+       RowBox[{"<|", 
+        RowBox[{
+         RowBox[{"\"\<Rational\>\"", "->", "r"}], ",", 
+         RowBox[{"\"\<Sign\>\"", "->", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{"r", "<", "0"}], ",", 
+            RowBox[{"-", "1"}], ",", "1"}], "]"}]}], ",", 
+         RowBox[{"\"\<IntegerPart\>\"", "->", "intPart"}], ",", 
+         RowBox[{"\"\<Digits\>\"", "->", "digits"}], ",", 
+         RowBox[{"\"\<NonrepeatingLength\>\"", "->", "prefixLength"}], ",", 
+         RowBox[{"\"\<RepeatingLength\>\"", "->", "periodLength"}], ",", 
+         RowBox[{"\"\<NonrepeatingPart\>\"", "->", 
+          RowBox[{"Take", "[", 
+           RowBox[{"digits", ",", "prefixLength"}], "]"}]}], ",", 
+         RowBox[{"\"\<RepeatingPart\>\"", "->", 
+          RowBox[{"Drop", "[", 
+           RowBox[{"digits", ",", "prefixLength"}], "]"}]}]}], "|>"}]}]}], 
+     "]"}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"digitsString", "[", "digits_List", "]"}], ":=", 
+    RowBox[{"StringJoin", "[", 
+     RowBox[{"ToString", "/@", "digits"}], "]"}]}], ";"}], 
+  "\[IndentingNewLine]", "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{
+    "Find", " ", "the", " ", "repeated", " ", "run", " ", "covering", " ", 
+     "the", " ", "most", " ", 
+     RowBox[{"digits", ".", "Ties"}], " ", "favor", " ", "the", " ", 
+     "earliest", " ", "start"}], ",", 
+    RowBox[{"then", " ", "the", " ", "shortest", " ", 
+     RowBox[{"block", "."}]}]}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"finiteRepeatData", "[", "digits_String", "]"}], ":=", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"len", "=", 
+         RowBox[{"StringLength", "[", "digits", "]"}]}], ",", 
+        RowBox[{"best", "=", 
+         RowBox[{"Missing", "[", "\"\<NoRepeat\>\"", "]"}]}], ",", 
+        RowBox[{"bestLength", "=", "0"}], ",", "start", ",", "width", ",", 
+        "block", ",", "count", ",", "runLength"}], "}"}], ",", 
+      RowBox[{
+       RowBox[{"Do", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"block", "=", 
+           RowBox[{"StringTake", "[", 
+            RowBox[{"digits", ",", 
+             RowBox[{"{", 
+              RowBox[{"start", ",", 
+               RowBox[{"start", "+", "width", "-", "1"}]}], "}"}]}], "]"}]}], 
+          ";", "\[IndentingNewLine]", 
+          RowBox[{"count", "=", "1"}], ";", "\[IndentingNewLine]", 
+          RowBox[{"While", "[", 
+           RowBox[{
+            RowBox[{
+             RowBox[{
+              RowBox[{"start", "+", 
+               RowBox[{
+                RowBox[{"(", 
+                 RowBox[{"count", "+", "1"}], ")"}], " ", "width"}], "-", 
+               "1"}], "<=", "len"}], "&&", 
+             RowBox[{
+              RowBox[{"StringTake", "[", 
+               RowBox[{"digits", ",", 
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{"start", "+", 
+                   RowBox[{"count", " ", "width"}]}], ",", 
+                  RowBox[{"start", "+", 
+                   RowBox[{
+                    RowBox[{"(", 
+                    RowBox[{"count", "+", "1"}], ")"}], " ", "width"}], "-", 
+                   "1"}]}], "}"}]}], "]"}], "===", "block"}]}], ",", 
+            RowBox[{"count", "++"}]}], "]"}], ";", "\[IndentingNewLine]", 
+          RowBox[{"runLength", "=", 
+           RowBox[{"count", " ", "width"}]}], ";", "\[IndentingNewLine]", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"count", ">=", "2"}], "&&", 
+             RowBox[{"runLength", ">", "bestLength"}]}], ",", 
+            RowBox[{
+             RowBox[{"bestLength", "=", "runLength"}], ";", 
+             "\[IndentingNewLine]", 
+             RowBox[{"best", "=", 
+              RowBox[{"<|", 
+               RowBox[{
+                RowBox[{"\"\<Prefix\>\"", "->", 
+                 RowBox[{"StringTake", "[", 
+                  RowBox[{"digits", ",", 
+                   RowBox[{"start", "-", "1"}]}], "]"}]}], ",", 
+                RowBox[{"\"\<Block\>\"", "->", "block"}], ",", 
+                RowBox[{"\"\<Count\>\"", "->", "count"}], ",", 
+                RowBox[{"\"\<Suffix\>\"", "->", 
+                 RowBox[{"StringDrop", "[", 
+                  RowBox[{"digits", ",", 
+                   RowBox[{"start", "+", "runLength", "-", "1"}]}], "]"}]}]}],
+                "|>"}]}], ";"}]}], "]"}]}], ",", 
+         RowBox[{"{", 
+          RowBox[{"start", ",", "1", ",", 
+           RowBox[{"len", "-", "1"}]}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"width", ",", "1", ",", 
+           RowBox[{"Quotient", "[", 
+            RowBox[{
+             RowBox[{"len", "-", "start", "+", "1"}], ",", "2"}], "]"}]}], 
+          "}"}]}], "]"}], ";", "\[IndentingNewLine]", "best"}]}], "]"}]}], 
+   ";"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{"Search", " ", "before"}], ",", "inside", ",", 
+    RowBox[{
+    "and", " ", "after", " ", "each", " ", "finite", " ", "repeated", " ", 
+     RowBox[{"block", "."}]}]}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"icDigitParts", "[", "\"\<\>\"", "]"}], ":=", 
+    RowBox[{"{", "}"}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"icDigitParts", "[", "digits_String", "]"}], ":=", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"run", "=", 
+        RowBox[{"finiteRepeatData", "[", "digits", "]"}]}], "}"}], ",", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{"AssociationQ", "[", "run", "]"}], ",", 
+        RowBox[{"Join", "[", 
+         RowBox[{
+          RowBox[{"icDigitParts", "[", 
+           RowBox[{"run", "[", "\"\<Prefix\>\"", "]"}], "]"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"IC", "[", 
+            RowBox[{
+             RowBox[{"Sequence", "@@", 
+              RowBox[{"icDigitParts", "[", 
+               RowBox[{"run", "[", "\"\<Block\>\"", "]"}], "]"}]}], ",", 
+             RowBox[{"run", "[", "\"\<Count\>\"", "]"}]}], "]"}], "}"}], ",", 
+          
+          RowBox[{"icDigitParts", "[", 
+           RowBox[{"run", "[", "\"\<Suffix\>\"", "]"}], "]"}]}], "]"}], ",", 
+        RowBox[{"{", "digits", "}"}]}], "]"}]}], "]"}]}], ";"}], 
+  "\[IndentingNewLine]", "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{
+   "Recover", " ", "the", " ", "literal", " ", "digits", " ", "of", " ", 
+    "one", " ", "block", " ", "for", " ", 
+    RowBox[{"RepeatRuns", "."}]}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"icBlockDigits", "[", "pieces_List", "]"}], ":=", 
+    RowBox[{"StringJoin", "[", 
+     RowBox[{"pieces", "/.", " ", 
+      RowBox[{
+       RowBox[{"IC", "[", 
+        RowBox[{"inner__", ",", 
+         RowBox[{"copies_Integer", "?", "Positive"}]}], "]"}], ":>", 
+       RowBox[{"StringRepeat", "[", 
+        RowBox[{
+         RowBox[{"icBlockDigits", "[", 
+          RowBox[{"{", "inner", "}"}], "]"}], ",", "copies"}], "]"}]}]}], 
+     "]"}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"icNeedsParensQ", "[", "expr_String", "]"}], ":=", 
+   RowBox[{
+    RowBox[{"StringLength", "[", "expr", "]"}], ">", "1"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"icNeedsParensQ", "[", "_", "]"}], ":=", "True"}], ";"}], 
+  "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"parenthesizedBoxes", "[", 
+     RowBox[{"expr_", ",", "form_"}], "]"}], ":=", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", "boxes", "}"}], ",", 
+      RowBox[{
+       RowBox[{"boxes", "=", 
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{"StringQ", "[", "expr", "]"}], ",", "expr", ",", 
+          RowBox[{"MakeBoxes", "[", 
+           RowBox[{"expr", ",", "form"}], "]"}]}], "]"}]}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"icNeedsParensQ", "[", "expr", "]"}], ",", 
+         RowBox[{"RowBox", "[", 
+          RowBox[{"{", 
+           RowBox[{"\"\<(\>\"", ",", "boxes", ",", "\"\<)\>\""}], "}"}], 
+          "]"}], ",", "boxes"}], "]"}]}]}], "]"}]}], ";"}], 
+  "\[IndentingNewLine]", "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{
+   "A", " ", "finite", " ", "repeat", " ", "with", " ", "one", " ", "piece", " ",
+     "in", " ", "its", " ", 
+    RowBox[{"body", "."}]}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"IC", "/:", 
+    RowBox[{"MakeBoxes", "[", 
+     RowBox[{
+      RowBox[{"expr", ":", 
+       RowBox[{"IC", "[", 
+        RowBox[{"block_", ",", 
+         RowBox[{"count_Integer", "?", "Positive"}]}], "]"}]}], ",", 
+      "StandardForm"}], "]"}], ":=", 
+    RowBox[{"With", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"boxes", "=", 
+        RowBox[{"RowBox", "[", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"UnderoverscriptBox", "[", 
+            RowBox[{"\"\<\[Euro]\>\"", ",", "\"\<\>\"", ",", 
+             RowBox[{"ToString", "[", "count", "]"}]}], "]"}], ",", 
+           RowBox[{"parenthesizedBoxes", "[", 
+            RowBox[{"block", ",", "StandardForm"}], "]"}]}], "}"}], "]"}]}], 
+       "}"}], ",", 
+      RowBox[{"InterpretationBox", "[", 
+       RowBox[{"boxes", ",", "expr"}], "]"}]}], "]"}]}], ";"}], 
+  "\[IndentingNewLine]", "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{
+   "A", " ", "finite", " ", "repeat", " ", "with", " ", "several", " ", 
+    "pieces", " ", "in", " ", "its", " ", 
+    RowBox[{"body", ".", 
+     RowBox[{"IC", "[", 
+      RowBox[{
+       RowBox[{"IC", "[", 
+        RowBox[{"\"\<27\>\"", ",", "3"}], "]"}], ",", "\"\<0\>\"", ",", "2"}],
+       "]"}]}], " ", "repeats", " ", "the", " ", "entire", " ", "block", " ", 
+    "2727270", " ", 
+    RowBox[{"twice", "."}]}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"IC", "/:", 
+    RowBox[{"MakeBoxes", "[", 
+     RowBox[{
+      RowBox[{"expr", ":", 
+       RowBox[{"IC", "[", 
+        RowBox[{"first_", ",", "rest__", ",", 
+         RowBox[{"count_Integer", "?", "Positive"}]}], "]"}]}], ",", 
+      "StandardForm"}], "]"}], ":=", 
+    RowBox[{"With", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"body", "=", 
+        RowBox[{"RowBox", "[", 
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{
+            RowBox[{"If", "[", 
+             RowBox[{
+              RowBox[{"StringQ", "[", "#", "]"}], ",", "#", ",", 
+              RowBox[{"ToBoxes", "[", 
+               RowBox[{"#", ",", "StandardForm"}], "]"}]}], "]"}], "&"}], 
+           ")"}], "/@", 
+          RowBox[{"{", 
+           RowBox[{"first", ",", "rest"}], "}"}]}], "]"}]}], "}"}], ",", 
+      RowBox[{"InterpretationBox", "[", 
+       RowBox[{
+        RowBox[{"RowBox", "[", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"UnderoverscriptBox", "[", 
+            RowBox[{"\"\<\[Euro]\>\"", ",", "\"\<\>\"", ",", 
+             RowBox[{"ToString", "[", "count", "]"}]}], "]"}], 
+           ",", "\"\<(\>\"", ",", "body", ",", "\"\<)\>\""}], "}"}], "]"}], ",",
+         "expr"}], "]"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", "\n", 
+  RowBox[{"(*", 
+   RowBox[{
+   "Infinite", " ", "repeat", " ", "starting", " ", "at", " ", "the", " ", 
+    "first", " ", "decimal", " ", 
+    RowBox[{"place", "."}]}], "*)"}]}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"IC", "/:", 
+    RowBox[{
+     RowBox[{"MakeBoxes", "[", 
+      RowBox[{
+       RowBox[{"expr", ":", 
+        RowBox[{"IC", "[", 
+         RowBox[{"block_", ",", "count_"}], "]"}]}], ",", "StandardForm"}], 
+      "]"}], "/;", 
+     RowBox[{"count", "===", "Infinity"}]}], ":=", 
+    RowBox[{"With", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"boxes", "=", 
+        RowBox[{"RowBox", "[", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"UnderoverscriptBox", "[", 
+            
+            RowBox[{"\"\<\[Euro]\>\"", ",", "\"\<\>\"", 
+             ",", "\"\<\[Infinity]\>\""}], "]"}], ",", 
+           RowBox[{"parenthesizedBoxes", "[", 
+            RowBox[{"block", ",", "StandardForm"}], "]"}]}], "}"}], "]"}]}], 
+       "}"}], ",", 
+      RowBox[{"InterpretationBox", "[", 
+       RowBox[{"boxes", ",", "expr"}], "]"}]}], "]"}]}], ";"}], 
+  "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{"Indexed", " ", "repeat"}], ",", 
+    RowBox[{
+    "including", " ", "an", " ", "infinite", " ", "repeat", " ", "after", " ",
+      "a", " ", 
+     RowBox[{"prefix", "."}]}]}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"IC", "/:", 
+    RowBox[{"MakeBoxes", "[", 
+     RowBox[{
+      RowBox[{"expr", ":", 
+       RowBox[{"IC", "[", 
+        RowBox[{"block_", ",", 
+         RowBox[{"{", 
+          RowBox[{"idx_", ",", "start_", ",", "stop_"}], "}"}]}], "]"}]}], ",",
+       "StandardForm"}], "]"}], ":=", 
+    RowBox[{"With", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"boxes", "=", 
+        RowBox[{"RowBox", "[", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"UnderoverscriptBox", "[", 
+            RowBox[{"\"\<\[Euro]\>\"", ",", 
+             RowBox[{"RowBox", "[", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"MakeBoxes", "[", 
+                 RowBox[{"idx", ",", "StandardForm"}], "]"}], ",", "\"\<=\>\"",
+                 ",", 
+                RowBox[{"MakeBoxes", "[", 
+                 RowBox[{"start", ",", "StandardForm"}], "]"}]}], "}"}], 
+              "]"}], ",", 
+             RowBox[{"MakeBoxes", "[", 
+              RowBox[{"stop", ",", "StandardForm"}], "]"}]}], "]"}], ",", 
+           RowBox[{"parenthesizedBoxes", "[", 
+            RowBox[{"block", ",", "StandardForm"}], "]"}]}], "}"}], "]"}]}], 
+       "}"}], ",", 
+      RowBox[{"InterpretationBox", "[", 
+       RowBox[{"boxes", ",", "expr"}], "]"}]}], "]"}]}], ";"}], 
+  "\[IndentingNewLine]", "\n", 
+  RowBox[{"(*", 
+   RowBox[{
+   "Display", " ", "the", " ", "entire", " ", "number", " ", "as", " ", "one",
+     " ", 
+    RowBox[{"row", "."}]}], "*)"}]}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"ICNumber", "/:", 
+    RowBox[{"MakeBoxes", "[", 
+     RowBox[{
+      RowBox[{"expr", ":", 
+       RowBox[{"ICNumber", "[", 
+        RowBox[{"sign_", ",", "parts_List"}], "]"}]}], ",", "StandardForm"}], 
+     "]"}], ":=", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"items", ",", "boxes"}], "}"}], ",", 
+      RowBox[{
+       RowBox[{"items", "=", 
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{"sign", "<", "0"}], ",", 
+          RowBox[{"Prepend", "[", 
+           RowBox[{"parts", ",", "\"\<-\>\""}], "]"}], ",", "parts"}], 
+         "]"}]}], ";", "\[IndentingNewLine]", 
+       RowBox[{"boxes", "=", 
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"If", "[", 
+            RowBox[{
+             RowBox[{"StringQ", "[", "#", "]"}], ",", "#", ",", 
+             RowBox[{"ToBoxes", "[", 
+              RowBox[{"#", ",", "StandardForm"}], "]"}]}], "]"}], "&"}], 
+          ")"}], "/@", "items"}]}], ";", "\[IndentingNewLine]", 
+       RowBox[{"With", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"display", "=", 
+           RowBox[{"RowBox", "[", "boxes", "]"}]}], "}"}], ",", 
+         RowBox[{"InterpretationBox", "[", 
+          RowBox[{"display", ",", "expr"}], "]"}]}], "]"}]}]}], "]"}]}], 
+   ";"}], "\[IndentingNewLine]", "\n", 
+  RowBox[{"(*", 
+   RowBox[{"Overbar", " ", "notation", " ", "for", " ", "repeating", " ", 
+    RowBox[{"decimals", "."}]}], "*)"}]}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"Format", "[", 
+     RowBox[{
+      RowBox[{"RepeatingDecimal", "[", 
+       RowBox[{"sign_", ",", "intPart_", ",", "prefix_", ",", "repeat_"}], 
+       "]"}], ",", "StandardForm"}], "]"}], ":=", 
+    RowBox[{"Interpretation", "[", 
+     RowBox[{
+      RowBox[{"Row", "[", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"If", "[", 
+          RowBox[{
+           RowBox[{"sign", "<", "0"}], ",", "\"\<-\>\"", ",", "\"\<\>\""}], 
+          "]"}], ",", "intPart", ",", "\"\<.\>\"", ",", "prefix", ",", 
+         RowBox[{"OverBar", "[", "repeat", "]"}]}], "}"}], "]"}], ",", 
+      RowBox[{"RepeatingDecimal", "[", 
+       RowBox[{"sign", ",", "intPart", ",", "prefix", ",", "repeat"}], 
+       "]"}]}], "]"}]}], ";"}], "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"Options", "[", "ICatNumeric", "]"}], "=", 
+    RowBox[{"{", 
+     RowBox[{"\"\<Notation\>\"", "->", "\"\<Overbar\>\""}], "}"}]}], ";"}], 
+  "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"ICatNumeric", "[", 
+     RowBox[{
+      RowBox[{"r", ":", 
+       RowBox[{"(", 
+        RowBox[{"_Integer", "|", "_Rational"}], ")"}]}], ",", 
+      RowBox[{"OptionsPattern", "[", "]"}]}], "]"}], ":=", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"data", "=", 
+         RowBox[{"decimalExpansionData", "[", "r", "]"}]}], ",", "whole", ",",
+         "prefix", ",", "period", ",", "prefixLength", ",", "periodLength", ",",
+         "parts", ",", "tailSpec", ",", "runs", ",", "primary", ",", 
+        "formatted"}], "}"}], ",", 
+      RowBox[{
+       RowBox[{"whole", "=", 
+        RowBox[{"IntegerString", "[", 
+         RowBox[{"data", "[", "\"\<IntegerPart\>\"", "]"}], "]"}]}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{"prefix", "=", 
+        RowBox[{"digitsString", "[", 
+         RowBox[{"data", "[", "\"\<NonrepeatingPart\>\"", "]"}], "]"}]}], ";",
+        "\[IndentingNewLine]", 
+       RowBox[{"period", "=", 
+        RowBox[{"digitsString", "[", 
+         RowBox[{"data", "[", "\"\<RepeatingPart\>\"", "]"}], "]"}]}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{"prefixLength", "=", 
+        RowBox[{"data", "[", "\"\<NonrepeatingLength\>\"", "]"}]}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{"periodLength", "=", 
+        RowBox[{"data", "[", "\"\<RepeatingLength\>\"", "]"}]}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{"parts", "=", 
+        RowBox[{"icDigitParts", "[", "whole", "]"}]}], ";", 
+       "\[IndentingNewLine]", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"prefix", "!=", "\"\<\>\""}], "||", 
+          RowBox[{"period", "!=", "\"\<\>\""}]}], ",", 
+         RowBox[{"parts", "=", 
+          RowBox[{"Join", "[", 
+           RowBox[{"parts", ",", 
+            RowBox[{"{", "\"\<.\>\"", "}"}], ",", 
+            RowBox[{"icDigitParts", "[", "prefix", "]"}]}], "]"}]}]}], "]"}], 
+       ";", "\[IndentingNewLine]", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"periodLength", ">", "0"}], ",", 
+         RowBox[{
+          RowBox[{"tailSpec", "=", 
+           RowBox[{"If", "[", 
+            RowBox[{
+             RowBox[{"prefixLength", "==", "0"}], ",", "Infinity", ",", 
+             RowBox[{"{", 
+              RowBox[{"n", ",", 
+               RowBox[{"prefixLength", "+", "1"}], ",", "Infinity"}], "}"}]}],
+             "]"}]}], ";", "\[IndentingNewLine]", 
+          RowBox[{"AppendTo", "[", 
+           RowBox[{"parts", ",", 
+            RowBox[{"IC", "[", 
+             RowBox[{"period", ",", "tailSpec"}], "]"}]}], "]"}]}]}], "]"}], ";",
+        "\[IndentingNewLine]", 
+       RowBox[{"runs", "=", 
+        RowBox[{"Cases", "[", 
+         RowBox[{"parts", ",", 
+          RowBox[{
+           RowBox[{"IC", "[", 
+            RowBox[{"pieces__", ",", "spec_"}], "]"}], ":>", 
+           RowBox[{"<|", 
+            RowBox[{
+             RowBox[{"\"\<Block\>\"", "->", 
+              RowBox[{"icBlockDigits", "[", 
+               RowBox[{"{", "pieces", "}"}], "]"}]}], ",", 
+             RowBox[{"\"\<Count\>\"", "->", 
+              RowBox[{"If", "[", 
+               RowBox[{
+                RowBox[{"ListQ", "[", "spec", "]"}], ",", 
+                RowBox[{"Last", "[", "spec", "]"}], ",", "spec"}], "]"}]}]}], 
+            "|>"}]}]}], "]"}]}], ";", "\[IndentingNewLine]", 
+       RowBox[{"primary", "=", 
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{"runs", "===", 
+           RowBox[{"{", "}"}]}], ",", 
+          RowBox[{"<|", 
+           RowBox[{
+            RowBox[{"\"\<Block\>\"", "->", "\"\<\>\""}], ",", 
+            RowBox[{"\"\<Count\>\"", "->", "0"}]}], "|>"}], ",", 
+          RowBox[{"First", "[", 
+           RowBox[{"MaximalBy", "[", 
+            RowBox[{"runs", ",", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"StringLength", "[", 
+                RowBox[{"#", "[", "\"\<Block\>\"", "]"}], "]"}], " ", 
+               RowBox[{"#", "[", "\"\<Count\>\"", "]"}]}], "&"}]}], "]"}], 
+           "]"}]}], "]"}]}], ";", "\[IndentingNewLine]", 
+       RowBox[{"formatted", "=", 
+        RowBox[{"Which", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"OptionValue", "[", "\"\<Notation\>\"", "]"}], 
+           "===", "\"\<IC\>\""}], ",", 
+          RowBox[{"ICNumber", "[", 
+           RowBox[{
+            RowBox[{"data", "[", "\"\<Sign\>\"", "]"}], ",", "parts"}], "]"}],
+           ",", 
+          RowBox[{"periodLength", ">", "0"}], ",", 
+          RowBox[{"RepeatingDecimal", "[", 
+           RowBox[{
+            RowBox[{"data", "[", "\"\<Sign\>\"", "]"}], ",", 
+            RowBox[{"data", "[", "\"\<IntegerPart\>\"", "]"}], ",", "prefix", 
+            ",", "period"}], "]"}], ",", 
+          RowBox[{"IntegerQ", "[", "r", "]"}], ",", "r", ",", "True", ",", 
+          RowBox[{"Row", "[", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"If", "[", 
+              RowBox[{
+               RowBox[{"r", "<", "0"}], ",", "\"\<-\>\"", ",", "\"\<\>\""}], 
+              "]"}], ",", "whole", ",", "\"\<.\>\"", ",", "prefix"}], "}"}], 
+           "]"}]}], "]"}]}], ";", "\[IndentingNewLine]", 
+       RowBox[{"Join", "[", 
+        RowBox[{"data", ",", 
+         RowBox[{"<|", 
+          RowBox[{
+           RowBox[{"\"\<RepeatBlock\>\"", "->", 
+            RowBox[{"primary", "[", "\"\<Block\>\"", "]"}]}], ",", 
+           RowBox[{"\"\<BlockLength\>\"", "->", 
+            RowBox[{"StringLength", "[", 
+             RowBox[{"primary", "[", "\"\<Block\>\"", "]"}], "]"}]}], ",", 
+           RowBox[{"\"\<RepeatCount\>\"", "->", 
+            RowBox[{"primary", "[", "\"\<Count\>\"", "]"}]}], ",", 
+           RowBox[{"\"\<RepeatedDigitCount\>\"", "->", 
+            RowBox[{
+             RowBox[{"StringLength", "[", 
+              RowBox[{"primary", "[", "\"\<Block\>\"", "]"}], "]"}], " ", 
+             RowBox[{"primary", "[", "\"\<Count\>\"", "]"}]}]}], ",", 
+           RowBox[{"\"\<RepeatRuns\>\"", "->", "runs"}], ",", 
+           RowBox[{"\"\<Formatted\>\"", "->", "formatted"}]}], "|>"}]}], 
+        "]"}]}]}], "]"}]}], ";"}], "\n", "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{
+   "Exact", " ", "fraction", " ", "for", " ", "a", " ", "block", " ", 
+    "repeated", " ", "a", " ", "finite", " ", "number", " ", "of", " ", 
+    RowBox[{"times", "."}]}], "*)"}]}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"finiteRepeatFraction", "[", 
+    RowBox[{"block_String", ",", 
+     RowBox[{"count_Integer", "?", "Positive"}]}], "]"}], ":=", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"digits", "=", 
+       RowBox[{"StringRepeat", "[", 
+        RowBox[{"block", ",", "count"}], "]"}]}], "}"}], ",", 
+     RowBox[{
+      RowBox[{"FromDigits", "[", "digits", "]"}], "/", 
+      RowBox[{"10", "^", 
+       RowBox[{"StringLength", "[", "digits", "]"}]}]}]}], "]"}]}], 
+  ";"}]}], "Input",
+ CellChangeTimes->{{4.003847454197505*^9, 4.003847454197548*^9}, 
+   4.00384762596661*^9, {4.005326187724408*^9, 4.00532619757225*^9}},
+ CellLabel->"In[79]:=",ExpressionUUID->"c9623742-86bc-47aa-8c9e-670c62cfcd95"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", 
+   RowBox[{
+   "Exact", " ", "fraction", " ", "for", " ", "a", " ", "decimal", " ", 
+    "prefix", " ", "followed", " ", "by", " ", "an", " ", "infinite", " ", 
+    RowBox[{"repeat", "."}]}], "*)"}], "\[IndentingNewLine]", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"ClearAll", "[", "extendRepeat", "]"}], ";"}], 
+   "\[IndentingNewLine]", "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"extendRepeat", "::", "usage"}], 
+     "=", "\"\<extendRepeat[nonRepeatingDigits, repeatingBlock] returns the \
+exact fraction for 0.(nonRepeatingDigits)(repeatingBlock)(repeatingBlock)... \
+. Each input may be a digit string or a list of digit strings. Use \\\"\\\" \
+for no non-repeating digits. The repeating block must be nonempty.\>\""}], 
+    ";"}], "\[IndentingNewLine]", "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"extendRepeat", "::", "digits"}], 
+     "=", "\"\<Use digit strings or lists of digit strings. The non-repeating \
+part may be empty; the repeating block must contain digits.\>\""}], ";"}], 
+   "\[IndentingNewLine]", "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"extendRepeat", "::", "argx"}], 
+     "=", "\"\<Expected two inputs: non-repeating digits and one repeating \
+block. Group multiple pieces in a list, for example {\\\"2\\\", \\\"5\\\"}.\>\
+\""}], ";"}], "\[IndentingNewLine]", "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"extendRepeat", "[", 
+      RowBox[{"nonRepeatingDigits_", ",", "repeatingBlock_"}], "]"}], ":=", 
+     RowBox[{"Module", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+        "joinDigits", ",", "prefix", ",", "period", ",", "prefixValue", ",", 
+         "prefixLength", ",", "periodLength"}], "}"}], ",", 
+       RowBox[{"(*", 
+        RowBox[{
+         RowBox[{"Join", " ", "finite", " ", "pieces"}], ",", 
+         RowBox[{"preserving", " ", "leading", " ", 
+          RowBox[{"zeros", "."}]}]}], "*)"}], 
+       RowBox[{
+        RowBox[{
+         RowBox[{"joinDigits", "[", "input_", "]"}], ":=", 
+         RowBox[{"Which", "[", 
+          RowBox[{
+           RowBox[{"StringQ", "[", "input", "]"}], ",", "input", ",", 
+           RowBox[{
+            RowBox[{"ListQ", "[", "input", "]"}], "&&", 
+            RowBox[{"AllTrue", "[", 
+             RowBox[{"input", ",", "StringQ"}], "]"}]}], ",", 
+           RowBox[{"StringJoin", "[", "input", "]"}], ",", "True", ",", 
+           "$Failed"}], "]"}]}], ";", "\[IndentingNewLine]", 
+        RowBox[{"prefix", "=", 
+         RowBox[{"joinDigits", "[", "nonRepeatingDigits", "]"}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"period", "=", 
+         RowBox[{"joinDigits", "[", "repeatingBlock", "]"}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"!", 
+            RowBox[{"StringQ", "[", "prefix", "]"}]}], "||", 
+           RowBox[{"!", 
+            RowBox[{"StringQ", "[", "period", "]"}]}]}], ",", 
+          RowBox[{
+           RowBox[{"Message", "[", 
+            RowBox[{"extendRepeat", "::", "digits"}], "]"}], ";", 
+           "\[IndentingNewLine]", 
+           RowBox[{"Return", "[", "$Failed", "]"}]}]}], "]"}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"!", 
+            RowBox[{"StringMatchQ", "[", 
+             RowBox[{"prefix", ",", 
+              RowBox[{"RegularExpression", "[", "\"\<[0-9]*\>\"", "]"}]}], 
+             "]"}]}], "||", 
+           RowBox[{"!", 
+            RowBox[{"StringMatchQ", "[", 
+             RowBox[{"period", ",", 
+              RowBox[{"RegularExpression", "[", "\"\<[0-9]+\>\"", "]"}]}], 
+             "]"}]}]}], ",", 
+          RowBox[{
+           RowBox[{"Message", "[", 
+            RowBox[{"extendRepeat", "::", "digits"}], "]"}], ";", 
+           "\[IndentingNewLine]", 
+           RowBox[{"Return", "[", "$Failed", "]"}]}]}], "]"}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"prefixValue", "=", 
+         RowBox[{"If", "[", 
+          RowBox[{
+           RowBox[{"prefix", "===", "\"\<\>\""}], ",", "0", ",", 
+           RowBox[{"FromDigits", "[", "prefix", "]"}]}], "]"}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"prefixLength", "=", 
+         RowBox[{"StringLength", "[", "prefix", "]"}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"periodLength", "=", 
+         RowBox[{"StringLength", "[", "period", "]"}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"(*", 
+         RowBox[{
+          RowBox[{"Finite", " ", "prefix"}], "+", 
+          RowBox[{"infinitely", " ", "repeating", " ", 
+           RowBox[{"tail", "."}]}]}], "*)"}], 
+        RowBox[{
+         RowBox[{"prefixValue", "/", 
+          RowBox[{"10", "^", "prefixLength"}]}], "+", 
+         RowBox[{
+          RowBox[{"FromDigits", "[", "period", "]"}], "/", 
+          RowBox[{"(", 
+           RowBox[{
+            RowBox[{"10", "^", "prefixLength"}], " ", 
+            RowBox[{"(", 
+             RowBox[{
+              RowBox[{"10", "^", "periodLength"}], "-", "1"}], ")"}]}], 
+           ")"}]}]}]}]}], "]"}]}], ";"}], "\[IndentingNewLine]", "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{
+      RowBox[{"extendRepeat", "[", "args___", "]"}], "/;", 
+      RowBox[{
+       RowBox[{"Length", "[", 
+        RowBox[{"{", "args", "}"}], "]"}], "!=", "2"}]}], ":=", 
+     RowBox[{"(", 
+      RowBox[{
+       RowBox[{"Message", "[", 
+        RowBox[{"extendRepeat", "::", "argx"}], "]"}], ";", "$Failed"}], 
+      ")"}]}], ";"}]}]}]], "Input",
+ CellChangeTimes->{
+  4.005325396306675*^9, {4.005326199898654*^9, 4.005326229485836*^9}},
+ CellLabel->"In[98]:=",ExpressionUUID->"4daa6927-fc3e-4a1a-abf6-bc86dc5883dd"],
+
+Cell["\<\
+new code cell \[OpenCurlyDoubleQuote]extendRepeat\[CloseCurlyDoubleQuote] \
+allows us to enter digits and get the exact fraction back
+extendRepeat[\[OpenCurlyDoubleQuote]prefix\[CloseCurlyDoubleQuote], \
+\[OpenCurlyDoubleQuote]block\[CloseCurlyDoubleQuote]]
+- after the decimal point, write the prefix once, and then repeat the block \
+forever\
+\>", "Text",
+ CellChangeTimes->{{4.003791889178906*^9, 4.003791924791872*^9}, {
+  4.0037940156061573`*^9, 
+  4.003794067950561*^9}},ExpressionUUID->"bff46005-cde8-4c36-85e7-\
+d94c57d9858d"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"extendRepeat", "[", 
+  RowBox[{"\"\<\>\"", ",", "\"\<2\>\""}], "]"}]], "Input",
+ CellChangeTimes->{{4.003791933117633*^9, 4.00379194808985*^9}},
+ CellLabel->
+  "In[104]:=",ExpressionUUID->"722cb68f-d0f3-4663-822e-94d2705806f1"],
+
+Cell[BoxData[
+ FractionBox["2", "9"]], "Output",
+ CellChangeTimes->{4.0053254000969687`*^9, 4.005326164133307*^9, 
+  4.0053262343859997`*^9},
+ CellLabel->
+  "Out[104]=",ExpressionUUID->"beacc0d6-3584-416a-95da-48559b4baa32"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"ICatNumeric", "[", 
+   RowBox[{
+    RowBox[{"2", "/", "9"}], ",", 
+    RowBox[{"\"\<Notation\>\"", "->", "\"\<IC\>\""}]}], "]"}], 
+  "[", "\"\<Formatted\>\"", "]"}]], "Input",
+ CellChangeTimes->{{4.00379197721056*^9, 4.003791993708686*^9}, {
+  4.005325495666019*^9, 4.005325498521778*^9}},
+ CellLabel->"In[75]:=",ExpressionUUID->"9d0cefdf-86a5-451d-abb0-b4abd9758a92"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"0", ".", 
+   InterpretationBox[
+    RowBox[{
+     UnderoverscriptBox["\[Euro]", "", "\[Infinity]"], "2"}],
+    $CellContext`IC["2", 
+     DirectedInfinity[1]]]}],
+  $CellContext`ICNumber[1, {"0", ".", 
+    $CellContext`IC["2", 
+     DirectedInfinity[1]]}]]], "Output",
+ CellChangeTimes->{{4.005325455473385*^9, 4.005325499999897*^9}, 
+   4.005326165820977*^9},
+ CellLabel->"Out[75]=",ExpressionUUID->"47d76596-0bb2-43a9-9e17-53e1d524b12c"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"extendRepeat", "[", 
+  RowBox[{"\"\<12\>\"", ",", "\"\<3\>\""}], "]"}]], "Input",
+ CellChangeTimes->{{4.0053254027171707`*^9, 4.00532543558611*^9}},
+ CellLabel->
+  "In[105]:=",ExpressionUUID->"8dc803d2-a143-4bdb-a949-b59694be4bf4"],
+
+Cell[BoxData[
+ FractionBox["37", "300"]], "Output",
+ CellChangeTimes->{{4.005325425867375*^9, 4.0053254365338087`*^9}, 
+   4.005326167925386*^9, 4.0053262369956913`*^9},
+ CellLabel->
+  "Out[105]=",ExpressionUUID->"d1171127-b52e-4d01-9675-2ead6ff3375a"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"ICatNumeric", "[", 
+   RowBox[{"%26", ",", 
+    RowBox[{"\"\<Notation\>\"", "->", "\"\<IC\>\""}]}], "]"}], 
+  "[", "\"\<Formatted\>\"", "]"}]], "Input",
+ CellChangeTimes->{{4.00379197721056*^9, 4.003791993708686*^9}, {
+  4.005325495666019*^9, 4.005325524603302*^9}},
+ CellLabel->"In[77]:=",ExpressionUUID->"1c73b207-a699-422c-b157-cd6b25529200"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"0", ".", "12", 
+   InterpretationBox[
+    RowBox[{
+     UnderoverscriptBox["\[Euro]", 
+      RowBox[{"n", "=", "3"}], "\[Infinity]"], "3"}],
+    $CellContext`IC["3", {$CellContext`n, 3, 
+      DirectedInfinity[1]}]]}],
+  $CellContext`ICNumber[1, {"0", ".", "12", 
+    $CellContext`IC["3", {$CellContext`n, 3, 
+      DirectedInfinity[1]}]}]]], "Output",
+ CellChangeTimes->{4.005325525983407*^9, 4.005326169894919*^9},
+ CellLabel->"Out[77]=",ExpressionUUID->"fe47e227-bf06-4eef-a99a-7a6c36caf558"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"extendRepeat", "[", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{"\"\<1\>\"", ",", "\"\<2\>\""}], "}"}], ",", "\"\<5\>\""}], 
+  "]"}]], "Input",
+ CellChangeTimes->{{4.003791933117633*^9, 4.00379194808985*^9}, {
+  4.00532562332161*^9, 4.005325624681944*^9}, {4.005326247363858*^9, 
+  4.005326276087914*^9}},
+ CellLabel->
+  "In[109]:=",ExpressionUUID->"2bd73cba-92a3-44df-942e-d9ecc0bc3183"],
+
+Cell[BoxData[
+ FractionBox["113", "900"]], "Output",
+ CellChangeTimes->{
+  4.00532562639513*^9, 4.005326171169866*^9, {4.00532623871817*^9, 
+   4.00532627718029*^9}},
+ CellLabel->
+  "Out[109]=",ExpressionUUID->"2eb9a592-63e7-4d96-bb8b-648e4dc77006"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"ICatNumeric", "[", 
+   RowBox[{"%109", ",", 
+    RowBox[{"\"\<Notation\>\"", "->", "\"\<IC\>\""}]}], "]"}], 
+  "[", "\"\<Formatted\>\"", "]"}]], "Input",
+ CellChangeTimes->{{4.00379197721056*^9, 4.003791993708686*^9}, {
+  4.005325495666019*^9, 4.005325524603302*^9}, {4.005326264956311*^9, 
+  4.005326281422428*^9}},
+ CellLabel->
+  "In[110]:=",ExpressionUUID->"ff095df9-ee74-4634-9bdb-dbbe1979729b"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"0", ".", "12", 
+   InterpretationBox[
+    RowBox[{
+     UnderoverscriptBox["\[Euro]", 
+      RowBox[{"n", "=", "3"}], "\[Infinity]"], "5"}],
+    $CellContext`IC["5", {$CellContext`n, 3, 
+      DirectedInfinity[1]}]]}],
+  $CellContext`ICNumber[1, {"0", ".", "12", 
+    $CellContext`IC["5", {$CellContext`n, 3, 
+      DirectedInfinity[1]}]}]]], "Output",
+ CellChangeTimes->{{4.005326267184856*^9, 4.005326282943973*^9}},
+ CellLabel->
+  "Out[110]=",ExpressionUUID->"2ea9fa74-0a8b-47cf-8ace-b936340fcd89"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"extendRepeat", "[", 
+  RowBox[{"\"\<\>\"", ",", 
+   RowBox[{"{", 
+    RowBox[{"\"\<2\>\"", ",", "\"\<5\>\""}], "}"}]}], "]"}]], "Input",
+ CellChangeTimes->{{4.003791933117633*^9, 4.00379194808985*^9}, {
+  4.00532562332161*^9, 4.005325624681944*^9}, {4.005326247363858*^9, 
+  4.005326276087914*^9}, {4.0053264206723003`*^9, 4.0053264456655397`*^9}},
+ CellLabel->
+  "In[113]:=",ExpressionUUID->"3d16d073-ba54-41b5-b4ed-e40b6353563b"],
+
+Cell[BoxData[
+ FractionBox["25", "99"]], "Output",
+ CellChangeTimes->{{4.005326430547408*^9, 4.005326446726219*^9}},
+ CellLabel->
+  "Out[113]=",ExpressionUUID->"fc1cdcbc-4dd2-4cc5-bc0f-e98e56ab2223"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"ICatNumeric", "[", 
+   RowBox[{"%113", ",", 
+    RowBox[{"\"\<Notation\>\"", "->", "\"\<IC\>\""}]}], "]"}], 
+  "[", "\"\<Formatted\>\"", "]"}]], "Input",
+ CellChangeTimes->{{4.00379197721056*^9, 4.003791993708686*^9}, {
+  4.005325495666019*^9, 4.005325524603302*^9}, {4.005326264956311*^9, 
+  4.005326281422428*^9}, {4.005326436386035*^9, 4.005326453132839*^9}},
+ CellLabel->
+  "In[114]:=",ExpressionUUID->"c2ef3b7b-90a4-4eb2-b94f-ad1d200f8512"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"0", ".", 
+   InterpretationBox[
+    RowBox[{
+     UnderoverscriptBox["\[Euro]", "", "\[Infinity]"], 
+     RowBox[{"(", "25", ")"}]}],
+    $CellContext`IC["25", 
+     DirectedInfinity[1]]]}],
+  $CellContext`ICNumber[1, {"0", ".", 
+    $CellContext`IC["25", 
+     DirectedInfinity[1]]}]]], "Output",
+ CellChangeTimes->{{4.005326438198571*^9, 4.005326454676058*^9}},
+ CellLabel->
+  "Out[114]=",ExpressionUUID->"13e96b6b-7d92-4b30-93fb-6cfa70a81118"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"extendRepeat", "[", 
+  RowBox[{"\"\<0\>\"", ",", 
+   RowBox[{"{", 
+    RowBox[{"\"\<2\>\"", ",", "\"\<5\>\""}], "}"}]}], "]"}]], "Input",
+ CellChangeTimes->{{4.003791933117633*^9, 4.00379194808985*^9}, {
+  4.00532562332161*^9, 4.005325624681944*^9}, {4.005326247363858*^9, 
+  4.005326276087914*^9}, {4.0053264206723003`*^9, 4.005326470319521*^9}},
+ CellLabel->
+  "In[115]:=",ExpressionUUID->"76ee755c-23af-44c8-9ad3-d2d81d561c7f"],
+
+Cell[BoxData[
+ FractionBox["5", "198"]], "Output",
+ CellChangeTimes->{4.005326471931223*^9},
+ CellLabel->
+  "Out[115]=",ExpressionUUID->"6295a813-b651-4921-a998-53579b7095b5"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"ICatNumeric", "[", 
+   RowBox[{"%115", ",", 
+    RowBox[{"\"\<Notation\>\"", "->", "\"\<IC\>\""}]}], "]"}], 
+  "[", "\"\<Formatted\>\"", "]"}]], "Input",
+ CellChangeTimes->{{4.00379197721056*^9, 4.003791993708686*^9}, {
+  4.005325495666019*^9, 4.005325524603302*^9}, {4.005326264956311*^9, 
+  4.005326281422428*^9}, {4.005326436386035*^9, 4.005326477669737*^9}},
+ CellLabel->
+  "In[116]:=",ExpressionUUID->"3095607c-4b22-4544-845c-9d5b3cf0de54"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"0", ".", "0", 
+   InterpretationBox[
+    RowBox[{
+     UnderoverscriptBox["\[Euro]", 
+      RowBox[{"n", "=", "2"}], "\[Infinity]"], 
+     RowBox[{"(", "25", ")"}]}],
+    $CellContext`IC["25", {$CellContext`n, 2, 
+      DirectedInfinity[1]}]]}],
+  $CellContext`ICNumber[1, {"0", ".", "0", 
+    $CellContext`IC["25", {$CellContext`n, 2, 
+      DirectedInfinity[1]}]}]]], "Output",
+ CellChangeTimes->{4.005326478644401*^9},
+ CellLabel->
+  "Out[116]=",ExpressionUUID->"15852af5-fab7-4449-acb0-4b3890479050"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"extendRepeat", "[", 
+  RowBox[{"\"\<2\>\"", ",", "\"\<5\>\""}], "]"}]], "Input",
+ CellChangeTimes->{{4.003791933117633*^9, 4.00379194808985*^9}, {
+  4.00532562332161*^9, 4.005325624681944*^9}, {4.005326247363858*^9, 
+  4.005326276087914*^9}, {4.0053264206723003`*^9, 4.005326470319521*^9}, {
+  4.005326527561303*^9, 4.0053265302052383`*^9}},
+ CellLabel->
+  "In[117]:=",ExpressionUUID->"69f4e70d-d494-47c9-a68c-157c4c2e7096"],
+
+Cell[BoxData[
+ FractionBox["23", "90"]], "Output",
+ CellChangeTimes->{4.00532653112189*^9},
+ CellLabel->
+  "Out[117]=",ExpressionUUID->"346dcb02-92f1-43b0-b861-c9b9fc4db1bc"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"ICatNumeric", "[", 
+   RowBox[{"%117", ",", 
+    RowBox[{"\"\<Notation\>\"", "->", "\"\<IC\>\""}]}], "]"}], 
+  "[", "\"\<Formatted\>\"", "]"}]], "Input",
+ CellChangeTimes->{{4.00379197721056*^9, 4.003791993708686*^9}, {
+  4.005325495666019*^9, 4.005325524603302*^9}, {4.005326264956311*^9, 
+  4.005326281422428*^9}, {4.005326436386035*^9, 4.005326477669737*^9}, {
+  4.005326546150044*^9, 4.00532654638536*^9}},
+ CellLabel->
+  "In[118]:=",ExpressionUUID->"cb0f8d8d-8b6b-4f40-9bd3-cf83e2847e7b"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"0", ".", "2", 
+   InterpretationBox[
+    RowBox[{
+     UnderoverscriptBox["\[Euro]", 
+      RowBox[{"n", "=", "2"}], "\[Infinity]"], "5"}],
+    $CellContext`IC["5", {$CellContext`n, 2, 
+      DirectedInfinity[1]}]]}],
+  $CellContext`ICNumber[1, {"0", ".", "2", 
+    $CellContext`IC["5", {$CellContext`n, 2, 
+      DirectedInfinity[1]}]}]]], "Output",
+ CellChangeTimes->{4.005326547883532*^9},
+ CellLabel->
+  "Out[118]=",ExpressionUUID->"5683990e-ecd4-4523-a32b-93127458c565"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"extendRepeat", "[", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{"\"\<12\>\"", ",", "\"\<34\>\""}], "}"}], ",", "\"\<56\>\""}], 
+  "]"}]], "Input",
+ CellChangeTimes->{{4.003791933117633*^9, 4.00379194808985*^9}, {
+  4.00532562332161*^9, 4.005325624681944*^9}, {4.005326247363858*^9, 
+  4.005326276087914*^9}, {4.0053264206723003`*^9, 4.005326470319521*^9}, {
+  4.005326527561303*^9, 4.0053265302052383`*^9}, {4.005326561075255*^9, 
+  4.005326570697878*^9}},
+ CellLabel->
+  "In[119]:=",ExpressionUUID->"e7b94523-7f90-4015-9c7e-1f2b2d445bf5"],
+
+Cell[BoxData[
+ FractionBox["61111", "495000"]], "Output",
+ CellChangeTimes->{4.005326572094337*^9},
+ CellLabel->
+  "Out[119]=",ExpressionUUID->"d4f0db16-03fc-4bb4-9d73-cf1c8b5dd4f7"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"ICatNumeric", "[", 
+   RowBox[{"%119", ",", 
+    RowBox[{"\"\<Notation\>\"", "->", "\"\<IC\>\""}]}], "]"}], 
+  "[", "\"\<Formatted\>\"", "]"}]], "Input",
+ CellChangeTimes->{{4.00379197721056*^9, 4.003791993708686*^9}, {
+  4.005325495666019*^9, 4.005325524603302*^9}, {4.005326264956311*^9, 
+  4.005326281422428*^9}, {4.005326436386035*^9, 4.005326477669737*^9}, {
+  4.005326546150044*^9, 4.00532654638536*^9}, {4.0053265778366337`*^9, 
+  4.005326578528552*^9}},
+ CellLabel->
+  "In[120]:=",ExpressionUUID->"3dfccced-e2f6-4b2e-810c-d538b712d5fd"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"0", ".", "1234", 
+   InterpretationBox[
+    RowBox[{
+     UnderoverscriptBox["\[Euro]", 
+      RowBox[{"n", "=", "5"}], "\[Infinity]"], 
+     RowBox[{"(", "56", ")"}]}],
+    $CellContext`IC["56", {$CellContext`n, 5, 
+      DirectedInfinity[1]}]]}],
+  $CellContext`ICNumber[1, {"0", ".", "1234", 
+    $CellContext`IC["56", {$CellContext`n, 5, 
+      DirectedInfinity[1]}]}]]], "Output",
+ CellChangeTimes->{4.005326583793441*^9},
+ CellLabel->
+  "Out[120]=",ExpressionUUID->"e3d78285-e078-40e1-b479-9fa4c21c1885"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"extendRepeat", "[", 
+  RowBox[{"\"\<1234\>\"", ",", "\"\<56\>\""}], "]"}]], "Input",
+ CellChangeTimes->{{4.003791933117633*^9, 4.00379194808985*^9}, {
+  4.00532562332161*^9, 4.005325624681944*^9}, {4.005326247363858*^9, 
+  4.005326276087914*^9}, {4.0053264206723003`*^9, 4.005326470319521*^9}, {
+  4.005326527561303*^9, 4.0053265302052383`*^9}, {4.005326561075255*^9, 
+  4.005326570697878*^9}, {4.0053266213257027`*^9, 4.005326625205677*^9}},
+ CellLabel->
+  "In[121]:=",ExpressionUUID->"3e73cdd8-1d12-43c0-8bcb-6a4ed45f399f"],
+
+Cell[BoxData[
+ FractionBox["61111", "495000"]], "Output",
+ CellChangeTimes->{4.005326626373703*^9},
+ CellLabel->
+  "Out[121]=",ExpressionUUID->"31abf581-4978-44a2-bf2a-15f0dc12ef02"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"ICatNumeric", "[", 
+   RowBox[{"%121", ",", 
+    RowBox[{"\"\<Notation\>\"", "->", "\"\<IC\>\""}]}], "]"}], 
+  "[", "\"\<Formatted\>\"", "]"}]], "Input",
+ CellChangeTimes->{{4.00379197721056*^9, 4.003791993708686*^9}, {
+  4.005325495666019*^9, 4.005325524603302*^9}, {4.005326264956311*^9, 
+  4.005326281422428*^9}, {4.005326436386035*^9, 4.005326477669737*^9}, {
+  4.005326546150044*^9, 4.00532654638536*^9}, {4.0053265778366337`*^9, 
+  4.005326578528552*^9}, {4.005326633420177*^9, 4.005326633798053*^9}},
+ CellLabel->
+  "In[122]:=",ExpressionUUID->"6e5baade-de0f-4d3c-95b6-bd9155aaa22e"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"0", ".", "1234", 
+   InterpretationBox[
+    RowBox[{
+     UnderoverscriptBox["\[Euro]", 
+      RowBox[{"n", "=", "5"}], "\[Infinity]"], 
+     RowBox[{"(", "56", ")"}]}],
+    $CellContext`IC["56", {$CellContext`n, 5, 
+      DirectedInfinity[1]}]]}],
+  $CellContext`ICNumber[1, {"0", ".", "1234", 
+    $CellContext`IC["56", {$CellContext`n, 5, 
+      DirectedInfinity[1]}]}]]], "Output",
+ CellChangeTimes->{4.005326635093152*^9},
+ CellLabel->
+  "Out[122]=",ExpressionUUID->"5213d650-d577-40a7-8452-68550d0b0128"]
+}, Open  ]],
+
+Cell["no difference between \
+{\[OpenCurlyDoubleQuote]12\[CloseCurlyDoubleQuote], \[OpenCurlyDoubleQuote]34\
+\[CloseCurlyDoubleQuote]} and \[OpenCurlyDoubleQuote]1234\
+\[CloseCurlyDoubleQuote] - unnecessary?", "Text",
+ CellChangeTimes->{{4.0053266546415377`*^9, 
+  4.0053266924353323`*^9}},ExpressionUUID->"a4e9fcde-3aaf-46c0-810d-\
+3b4fbd6d53b0"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"extendRepeat", "[", 
+  RowBox[{"\"\<00\>\"", ",", "\"\<03\>\""}], "]"}]], "Input",
+ CellChangeTimes->{{4.003791933117633*^9, 4.00379194808985*^9}, {
+  4.00532562332161*^9, 4.005325624681944*^9}, {4.005326247363858*^9, 
+  4.005326276087914*^9}, {4.0053264206723003`*^9, 4.005326470319521*^9}, {
+  4.005326527561303*^9, 4.0053265302052383`*^9}, {4.005326561075255*^9, 
+  4.005326570697878*^9}, {4.0053266213257027`*^9, 4.005326625205677*^9}, {
+  4.0053267164784613`*^9, 4.005326720937665*^9}},
+ CellLabel->
+  "In[123]:=",ExpressionUUID->"107c8098-cce5-41b2-9b95-d6e8a232d734"],
+
+Cell[BoxData[
+ FractionBox["1", "3300"]], "Output",
+ CellChangeTimes->{4.005326721782995*^9},
+ CellLabel->
+  "Out[123]=",ExpressionUUID->"adf967ba-13fa-42a2-9c49-76ce077f4b32"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"ICatNumeric", "[", 
+   RowBox[{"%123", ",", 
+    RowBox[{"\"\<Notation\>\"", "->", "\"\<IC\>\""}]}], "]"}], 
+  "[", "\"\<Formatted\>\"", "]"}]], "Input",
+ CellChangeTimes->{{4.00379197721056*^9, 4.003791993708686*^9}, {
+  4.005325495666019*^9, 4.005325524603302*^9}, {4.005326264956311*^9, 
+  4.005326281422428*^9}, {4.005326436386035*^9, 4.005326477669737*^9}, {
+  4.005326546150044*^9, 4.00532654638536*^9}, {4.0053265778366337`*^9, 
+  4.005326578528552*^9}, {4.005326633420177*^9, 4.005326633798053*^9}, {
+  4.005326731232802*^9, 4.005326731341385*^9}},
+ CellLabel->
+  "In[124]:=",ExpressionUUID->"4616e81b-eef3-4490-99c5-3bfbf571e891"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"0", ".", 
+   InterpretationBox[
+    RowBox[{
+     UnderoverscriptBox["\[Euro]", "", "2"], "0"}],
+    $CellContext`IC["0", 2]], 
+   InterpretationBox[
+    RowBox[{
+     UnderoverscriptBox["\[Euro]", 
+      RowBox[{"n", "=", "3"}], "\[Infinity]"], 
+     RowBox[{"(", "03", ")"}]}],
+    $CellContext`IC["03", {$CellContext`n, 3, 
+      DirectedInfinity[1]}]]}],
+  $CellContext`ICNumber[1, {"0", ".", 
+    $CellContext`IC["0", 2], 
+    $CellContext`IC["03", {$CellContext`n, 3, 
+      DirectedInfinity[1]}]}]]], "Output",
+ CellChangeTimes->{4.005326732422398*^9},
+ CellLabel->
+  "Out[124]=",ExpressionUUID->"04795bda-f5f3-4d8b-9265-c9e9fca4f70b"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"extendRepeat", "[", 
+  RowBox[{"\"\<121212\>\"", ",", "\"\<03\>\""}], "]"}]], "Input",
+ CellChangeTimes->{{4.003791933117633*^9, 4.00379194808985*^9}, {
+  4.00532562332161*^9, 4.005325624681944*^9}, {4.005326247363858*^9, 
+  4.005326276087914*^9}, {4.0053264206723003`*^9, 4.005326470319521*^9}, {
+  4.005326527561303*^9, 4.0053265302052383`*^9}, {4.005326561075255*^9, 
+  4.005326570697878*^9}, {4.0053266213257027`*^9, 4.005326625205677*^9}, {
+  4.0053267164784613`*^9, 4.005326720937665*^9}, {4.005326761856851*^9, 
+  4.005326763574141*^9}},
+ CellLabel->
+  "In[125]:=",ExpressionUUID->"53dba96e-fd5e-49c9-8015-18d643969d50"],
+
+Cell[BoxData[
+ FractionBox["3999997", "33000000"]], "Output",
+ CellChangeTimes->{4.005326764846937*^9},
+ CellLabel->
+  "Out[125]=",ExpressionUUID->"d7950160-fe1c-445c-b954-119e9b265ad4"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"ICatNumeric", "[", 
+   RowBox[{"%125", ",", 
+    RowBox[{"\"\<Notation\>\"", "->", "\"\<IC\>\""}]}], "]"}], 
+  "[", "\"\<Formatted\>\"", "]"}]], "Input",
+ CellChangeTimes->{{4.00379197721056*^9, 4.003791993708686*^9}, {
+  4.005325495666019*^9, 4.005325524603302*^9}, {4.005326264956311*^9, 
+  4.005326281422428*^9}, {4.005326436386035*^9, 4.005326477669737*^9}, {
+  4.005326546150044*^9, 4.00532654638536*^9}, {4.0053265778366337`*^9, 
+  4.005326578528552*^9}, {4.005326633420177*^9, 4.005326633798053*^9}, {
+  4.005326731232802*^9, 4.005326731341385*^9}, {4.0053267708651247`*^9, 
+  4.0053267709725103`*^9}},
+ CellLabel->
+  "In[126]:=",ExpressionUUID->"5db0e5e5-5fea-44b4-9ff7-eba624ec825e"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"0", ".", 
+   InterpretationBox[
+    RowBox[{
+     UnderoverscriptBox["\[Euro]", "", "3"], 
+     RowBox[{"(", "12", ")"}]}],
+    $CellContext`IC["12", 3]], 
+   InterpretationBox[
+    RowBox[{
+     UnderoverscriptBox["\[Euro]", 
+      RowBox[{"n", "=", "7"}], "\[Infinity]"], 
+     RowBox[{"(", "03", ")"}]}],
+    $CellContext`IC["03", {$CellContext`n, 7, 
+      DirectedInfinity[1]}]]}],
+  $CellContext`ICNumber[1, {"0", ".", 
+    $CellContext`IC["12", 3], 
+    $CellContext`IC["03", {$CellContext`n, 7, 
+      DirectedInfinity[1]}]}]]], "Output",
+ CellChangeTimes->{4.005326772002858*^9},
+ CellLabel->
+  "Out[126]=",ExpressionUUID->"73a67e7c-eec7-4bd6-8359-bfdde977d6a6"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"extendRepeat", "[", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"StringRepeat", "[", 
+      RowBox[{"\"\<12\>\"", ",", "3"}], "]"}], ",", "\"\<0\>\""}], "}"}], 
+   ",", "\"\<45\>\""}], "]"}]], "Input",
+ CellChangeTimes->{{4.005326923449332*^9, 4.005326923449381*^9}},
+ CellLabel->
+  "In[127]:=",ExpressionUUID->"7122e2e4-4e49-49a2-9ea9-4514cde3a29c"],
+
+Cell[BoxData[
+ FractionBox["533333", "4400000"]], "Output",
+ CellChangeTimes->{4.005326924620528*^9},
+ CellLabel->
+  "Out[127]=",ExpressionUUID->"4da513db-1ace-4c30-be52-0eae8c46f14b"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"ICatNumeric", "[", 
+   RowBox[{"%127", ",", 
+    RowBox[{"\"\<Notation\>\"", "->", "\"\<IC\>\""}]}], "]"}], 
+  "[", "\"\<Formatted\>\"", "]"}]], "Input",
+ CellChangeTimes->{{4.00379197721056*^9, 4.003791993708686*^9}, {
+  4.005325495666019*^9, 4.005325524603302*^9}, {4.005326264956311*^9, 
+  4.005326281422428*^9}, {4.005326436386035*^9, 4.005326477669737*^9}, {
+  4.005326546150044*^9, 4.00532654638536*^9}, {4.0053265778366337`*^9, 
+  4.005326578528552*^9}, {4.005326633420177*^9, 4.005326633798053*^9}, {
+  4.005326731232802*^9, 4.005326731341385*^9}, {4.0053267708651247`*^9, 
+  4.0053267709725103`*^9}, {4.005326930174584*^9, 4.005326930463306*^9}},
+ CellLabel->
+  "In[128]:=",ExpressionUUID->"25dfae17-f5f9-4088-a164-2f6f80e2fff7"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"0", ".", 
+   InterpretationBox[
+    RowBox[{
+     UnderoverscriptBox["\[Euro]", "", "3"], 
+     RowBox[{"(", "12", ")"}]}],
+    $CellContext`IC["12", 3]], "0", 
+   InterpretationBox[
+    RowBox[{
+     UnderoverscriptBox["\[Euro]", 
+      RowBox[{"n", "=", "8"}], "\[Infinity]"], 
+     RowBox[{"(", "45", ")"}]}],
+    $CellContext`IC["45", {$CellContext`n, 8, 
+      DirectedInfinity[1]}]]}],
+  $CellContext`ICNumber[1, {"0", ".", 
+    $CellContext`IC["12", 3], "0", 
+    $CellContext`IC["45", {$CellContext`n, 8, 
+      DirectedInfinity[1]}]}]]], "Output",
+ CellChangeTimes->{4.0053269316634283`*^9},
+ CellLabel->
+  "Out[128]=",ExpressionUUID->"90adb364-f302-4b3e-bc84-002fca2af2f3"]
+}, Open  ]],
+
+Cell[TextData[{
+ StyleBox["extendRepeat",
+  FontWeight->"Bold"],
+ " converts a non-repeating decimal prefix followed by an infinitely \
+repeating block into an exact fraction. Inputs are digit strings, or lists of \
+digit strings joined in order. Strings preserve leading zeros. For example, \
+",
+ StyleBox["extendRepeat[\[OpenCurlyDoubleQuote]12\[CloseCurlyDoubleQuote], \
+\[OpenCurlyDoubleQuote]3\[CloseCurlyDoubleQuote]]",
+  FontWeight->"Bold"],
+ " represents 0.12",
+ Cell[BoxData[
+  FormBox[
+   OverscriptBox["3", "_"], TraditionalForm]],
+  FormatType->TraditionalForm,ExpressionUUID->
+  "5c093b9f-4280-496c-82e7-80559e9021cf"],
+ " and returns 37/300"
+}], "Text",
+ CellChangeTimes->{
+  4.005326995841065*^9, {4.005327054094673*^9, 
+   4.005327075353106*^9}},ExpressionUUID->"355317e0-3471-4948-a2d4-\
+f8aa6d385475"]
+},
+WindowSize->{757, 874},
+WindowMargins->{{Automatic, 0}, {Automatic, 0}},
+FrontEndVersion->"15.0 for Mac OS X ARM (64-bit) (July 2, 2026)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"7074f73e-2f9d-4fe4-8351-26897ca60587"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[554, 20, 26725, 690, 2786, "Input",ExpressionUUID->"c9623742-86bc-47aa-8c9e-670c62cfcd95"],
+Cell[27282, 712, 5686, 139, 825, "Input",ExpressionUUID->"4daa6927-fc3e-4a1a-abf6-bc86dc5883dd"],
+Cell[32971, 853, 544, 11, 77, "Text",ExpressionUUID->"bff46005-cde8-4c36-85e7-d94c57d9858d"],
+Cell[CellGroupData[{
+Cell[33540, 868, 251, 5, 29, "Input",ExpressionUUID->"722cb68f-d0f3-4663-822e-94d2705806f1"],
+Cell[33794, 875, 224, 5, 46, "Output",ExpressionUUID->"beacc0d6-3584-416a-95da-48559b4baa32"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[34055, 885, 403, 9, 29, "Input",ExpressionUUID->"9d0cefdf-86a5-451d-abb0-b4abd9758a92"],
+Cell[34461, 896, 484, 13, 42, "Output",ExpressionUUID->"47d76596-0bb2-43a9-9e17-53e1d524b12c"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[34982, 914, 255, 5, 29, "Input",ExpressionUUID->"8dc803d2-a143-4bdb-a949-b59694be4bf4"],
+Cell[35240, 921, 252, 5, 46, "Output",ExpressionUUID->"d1171127-b52e-4d01-9675-2ead6ff3375a"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[35529, 931, 380, 8, 29, "Input",ExpressionUUID->"1c73b207-a699-422c-b157-cd6b25529200"],
+Cell[35912, 941, 540, 13, 43, "Output",ExpressionUUID->"fe47e227-bf06-4eef-a99a-7a6c36caf558"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[36489, 959, 409, 10, 29, "Input",ExpressionUUID->"2bd73cba-92a3-44df-942e-d9ecc0bc3183"],
+Cell[36901, 971, 249, 6, 46, "Output",ExpressionUUID->"2eb9a592-63e7-4d96-bb8b-648e4dc77006"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[37187, 982, 434, 10, 29, "Input",ExpressionUUID->"ff095df9-ee74-4634-9bdb-dbbe1979729b"],
+Cell[37624, 994, 546, 14, 43, "Output",ExpressionUUID->"2ea9fa74-0a8b-47cf-8ace-b936340fcd89"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[38207, 1013, 455, 9, 29, "Input",ExpressionUUID->"3d16d073-ba54-41b5-b4ed-e40b6353563b"],
+Cell[38665, 1024, 199, 4, 46, "Output",ExpressionUUID->"fc1cdcbc-4dd2-4cc5-bc0f-e98e56ab2223"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[38901, 1033, 480, 10, 29, "Input",ExpressionUUID->"c2ef3b7b-90a4-4eb2-b94f-ad1d200f8512"],
+Cell[39384, 1045, 491, 14, 42, "Output",ExpressionUUID->"13e96b6b-7d92-4b30-93fb-6cfa70a81118"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[39912, 1064, 454, 9, 29, "Input",ExpressionUUID->"76ee755c-23af-44c8-9ad3-d2d81d561c7f"],
+Cell[40369, 1075, 175, 4, 46, "Output",ExpressionUUID->"6295a813-b651-4921-a998-53579b7095b5"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[40581, 1084, 480, 10, 29, "Input",ExpressionUUID->"3095607c-4b22-4544-845c-9d5b3cf0de54"],
+Cell[41064, 1096, 549, 15, 42, "Output",ExpressionUUID->"15852af5-fab7-4449-acb0-4b3890479050"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[41650, 1116, 448, 8, 29, "Input",ExpressionUUID->"69f4e70d-d494-47c9-a68c-157c4c2e7096"],
+Cell[42101, 1126, 174, 4, 46, "Output",ExpressionUUID->"346dcb02-92f1-43b0-b861-c9b9fc4db1bc"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[42312, 1135, 528, 11, 29, "Input",ExpressionUUID->"cb0f8d8d-8b6b-4f40-9bd3-cf83e2847e7b"],
+Cell[42843, 1148, 520, 14, 42, "Output",ExpressionUUID->"5683990e-ecd4-4523-a32b-93127458c565"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[43400, 1167, 560, 12, 29, "Input",ExpressionUUID->"e7b94523-7f90-4015-9c7e-1f2b2d445bf5"],
+Cell[43963, 1181, 182, 4, 46, "Output",ExpressionUUID->"d4f0db16-03fc-4bb4-9d73-cf1c8b5dd4f7"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[44182, 1190, 579, 12, 29, "Input",ExpressionUUID->"3dfccced-e2f6-4b2e-810c-d538b712d5fd"],
+Cell[44764, 1204, 555, 15, 42, "Output",ExpressionUUID->"e3d78285-e078-40e1-b479-9fa4c21c1885"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[45356, 1224, 549, 9, 29, "Input",ExpressionUUID->"3e73cdd8-1d12-43c0-8bcb-6a4ed45f399f"],
+Cell[45908, 1235, 182, 4, 46, "Output",ExpressionUUID->"31abf581-4978-44a2-bf2a-15f0dc12ef02"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[46127, 1244, 625, 12, 29, "Input",ExpressionUUID->"6e5baade-de0f-4d3c-95b6-bd9155aaa22e"],
+Cell[46755, 1258, 555, 15, 42, "Output",ExpressionUUID->"5213d650-d577-40a7-8452-68550d0b0128"]
+}, Open  ]],
+Cell[47325, 1276, 347, 6, 33, "Text",ExpressionUUID->"a4e9fcde-3aaf-46c0-810d-3b4fbd6d53b0"],
+Cell[CellGroupData[{
+Cell[47697, 1286, 598, 10, 29, "Input",ExpressionUUID->"107c8098-cce5-41b2-9b95-d6e8a232d734"],
+Cell[48298, 1298, 176, 4, 46, "Output",ExpressionUUID->"adf967ba-13fa-42a2-9c49-76ce077f4b32"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[48511, 1307, 674, 13, 29, "Input",ExpressionUUID->"4616e81b-eef3-4490-99c5-3bfbf571e891"],
+Cell[49188, 1322, 687, 20, 45, "Output",ExpressionUUID->"04795bda-f5f3-4d8b-9265-c9e9fca4f70b"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[49912, 1347, 651, 11, 29, "Input",ExpressionUUID->"53dba96e-fd5e-49c9-8015-18d643969d50"],
+Cell[50566, 1360, 186, 4, 46, "Output",ExpressionUUID->"d7950160-fe1c-445c-b954-119e9b265ad4"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[50789, 1369, 727, 14, 29, "Input",ExpressionUUID->"5db0e5e5-5fea-44b4-9ff7-eba624ec825e"],
+Cell[51519, 1385, 716, 21, 45, "Output",ExpressionUUID->"73a67e7c-eec7-4bd6-8359-bfdde977d6a6"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[52272, 1411, 385, 10, 29, "Input",ExpressionUUID->"7122e2e4-4e49-49a2-9ea9-4514cde3a29c"],
+Cell[52660, 1423, 184, 4, 46, "Output",ExpressionUUID->"4da513db-1ace-4c30-be52-0eae8c46f14b"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[52881, 1432, 773, 14, 29, "Input",ExpressionUUID->"25dfae17-f5f9-4088-a164-2f6f80e2fff7"],
+Cell[53657, 1448, 728, 21, 45, "Output",ExpressionUUID->"90adb364-f302-4b3e-bc84-002fca2af2f3"]
+}, Open  ]],
+Cell[54400, 1472, 819, 21, 77, "Text",ExpressionUUID->"355317e0-3471-4948-a2d4-f8aa6d385475"]
+}
+]
+*)
+
+(* End of internal cache information *)
+
